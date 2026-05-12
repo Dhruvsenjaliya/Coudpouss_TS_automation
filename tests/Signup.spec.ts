@@ -27,8 +27,11 @@ test('Signup Full Flow with Random Data', async ({ page }) => {
   const otpResponse = await otpResponsePromise;
   const responseBody = await otpResponse.json();
 
-  const otp = responseBody.data.otp;
-
+  const otp = responseBody.data?.otp;
+  if (!otp) {
+    throw new Error('OTP not found in API response');
+  }
+  
   console.log('OTP:', otp);
 
   // ----------- Enter OTP -----------

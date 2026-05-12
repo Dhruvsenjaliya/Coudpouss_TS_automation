@@ -17,7 +17,7 @@ users.forEach((data, index) => {
 
     const login = new LoginPage(page);
 
-    await page.goto('https://coudpouss.prometteur.in/login');
+    await page.goto('/login');
 
     await login.login(data.email, data.password);
     await page.waitForTimeout(1000);

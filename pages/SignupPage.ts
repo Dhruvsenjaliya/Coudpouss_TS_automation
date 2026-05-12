@@ -28,7 +28,7 @@ export class SignupPage {
     this.emailInput = page.locator('input[placeholder="Enter Email"]');
     this.sendOtpBtn = page.locator('button:has-text("Continue")');
 
-    this.otpBoxes = page.locator('input[type="text"]');
+    this.otpBoxes = page.locator('input[maxlength="1"]');
     this.verifyOtpBtn = page.locator('button:has-text("Verify OTP")');
 
     this.password = page.locator('input[placeholder="Enter Password"]');
@@ -44,7 +44,7 @@ export class SignupPage {
   // ---------- Methods ----------
 
   async openSignup() {
-    await this.page.goto('https://coudpouss.prometteur.in/login');
+    await this.page.goto('/login');
 
     await this.signUpLink.waitFor({ state: 'visible' });
     await this.signUpLink.click();
@@ -56,7 +56,6 @@ export class SignupPage {
   async enterEmail(email: string) {
     await this.emailInput.waitFor({ state: 'visible' });
     await this.emailInput.fill(email);
-
     await this.sendOtpBtn.click();
   }
 
@@ -70,10 +69,7 @@ export class SignupPage {
     await this.verifyOtpBtn.click();
 
     // wait for password page load
-    await this.password.waitFor({
-      state: 'visible',
-      timeout: 15000
-    });
+    await this.password.waitFor({state: 'visible'});
   }
 
   async setPassword(pass: string) {
@@ -85,17 +81,11 @@ export class SignupPage {
     await this.nextBtn.click();
 
     // wait for profile page
-    await this.fullName.waitFor({
-      state: 'visible',
-      timeout: 15000
-    });
+    await this.fullName.waitFor({state: 'visible' });
   }
 
   async fillProfile(name: string, mobile: string, address: string) {
-    await this.fullName.waitFor({
-      state: 'visible',
-      timeout: 15000
-    });
+    await this.fullName.waitFor({state: 'visible'});
 
     await this.page.waitForLoadState('networkidle');
 
@@ -112,8 +102,6 @@ export class SignupPage {
   }
 
   async verifyHomePage() {
-    await expect(this.page).toHaveURL(/home/, {
-      timeout: 15000
-    });
+    await expect(this.page).toHaveURL(/home/); 
   }
 }

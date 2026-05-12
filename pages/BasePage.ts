@@ -16,5 +16,6 @@ export class BasePage {
   async getText(locator: string) {
    return await this.page.locator(locator).textContent();
   }
+  
  
 }
