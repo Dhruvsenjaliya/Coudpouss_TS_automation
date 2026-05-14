@@ -1,10 +1,11 @@
 // pages/SignupPage.ts
 
 import { Page, Locator, expect } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class SignupPage {
+export class SignupPage extends BasePage {
   signUpLink: Locator;
-  elderBtn: Locator;
+  seekerBtn: Locator;
 
   emailInput: Locator;
   sendOtpBtn: Locator;
@@ -18,12 +19,22 @@ export class SignupPage {
 
   fullName: Locator;
   mobile: Locator;
+  profileEmail: Locator;
   address: Locator;
   createAccountBtn: Locator;
 
-  constructor(private page: Page) {
+  invalidOtpMsg : Locator;
+  otpRquiredMsg : Locator;
+  invalidEmailMsg: Locator;
+  passwordErrorMsg: Locator;
+  mobileErrorMsg: Locator;
+  duplicateEmailMsg: Locator;
+  
+
+  constructor(page: Page) {
+    super(page);
     this.signUpLink = page.locator('text=Sign up');
-    this.elderBtn = page.locator('text=Sign up as Elder');
+    this.seekerBtn = page.locator('text=Sign up as Seeker');
 
     this.emailInput = page.locator('input[placeholder="Enter Email"]');
     this.sendOtpBtn = page.locator('button:has-text("Continue")');
@@ -37,8 +48,17 @@ export class SignupPage {
 
     this.fullName = page.locator('input[placeholder="Enter Full Name"]');
     this.mobile = page.locator('input[placeholder="Enter Mobile No."]');
+    this.profileEmail = page.locator('input[type="email"]');
     this.address = page.locator('textarea[placeholder="Enter Address"]');
     this.createAccountBtn = page.locator('button:has-text("Create Account")');
+    this.invalidOtpMsg = page.locator('text=Invalid OTP');
+    this.otpRquiredMsg = page.locator('text=OTP required');
+    
+    this.invalidEmailMsg = page.locator('text=Enter valid email');
+    this.passwordErrorMsg = page.locator('text=Password length must be between 8 and 12 characters and include uppercase, lowercase, number, and special character.');
+    this.mobileErrorMsg = page.locator('text=Mobile number is required');
+    this.duplicateEmailMsg = page.locator('text=already registered');
+   
   }
 
   // ---------- Methods ----------
@@ -46,15 +66,11 @@ export class SignupPage {
   async openSignup() {
     await this.page.goto('/login');
 
-    await this.signUpLink.waitFor({ state: 'visible' });
     await this.signUpLink.click();
-
-    await this.elderBtn.waitFor({ state: 'visible' });
-    await this.elderBtn.click();
+    await this.seekerBtn.click();
   }
 
   async enterEmail(email: string) {
-    await this.emailInput.waitFor({ state: 'visible' });
     await this.emailInput.fill(email);
     await this.sendOtpBtn.click();
   }
@@ -73,16 +89,41 @@ export class SignupPage {
   }
 
   async setPassword(pass: string) {
-    await this.password.waitFor({ state: 'visible' });
 
-    await this.password.fill(pass);
-    await this.confirmPassword.fill(pass);
+  await this.password.waitFor({ state: 'visible' });
 
-    await this.nextBtn.click();
+  await this.password.fill(pass);
 
-    // wait for profile page
-    await this.fullName.waitFor({state: 'visible' });
-  }
+  await this.confirmPassword.fill(pass);
+
+   await Promise.all([
+
+    this.page.waitForLoadState('networkidle'),
+
+    this.nextBtn.click()
+
+  ]);
+
+  await this.fullName.waitFor({
+    state: 'visible',
+    timeout: 15000
+  });
+
+}
+
+async clickNextButton() {
+
+  await this.nextBtn.click();
+
+}
+
+async verifyProfilePage() {
+
+  await expect(this.fullName).toBeVisible({
+    timeout: 15000
+  });
+
+}
 
   async fillProfile(name: string, mobile: string, address: string) {
     await this.fullName.waitFor({state: 'visible'});
@@ -101,7 +142,16 @@ export class SignupPage {
     await this.createAccountBtn.click();
   }
 
-  async verifyHomePage() {
-    await expect(this.page).toHaveURL(/home/); 
-  }
+ async verifyHomePage() {
+
+  await expect(this.page).toHaveURL(/home/, {
+    timeout: 20000
+  });
+
+  await expect(
+    this.page.locator('text=Home Services At Your Doorstep')
+  ).toBeVisible();
+
 }
+}
+
